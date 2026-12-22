@@ -9,6 +9,7 @@ import '../../core/models/compose_models.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/switch_notice.dart';
 import '../../core/ws/dpanel_ws_service.dart';
 import '../logs/deploy_progress_sheet.dart';
 import 'clipboard_sniffer.dart';
@@ -770,8 +771,13 @@ class _ComposeListTabState extends ConsumerState<ComposeListTab> {
                                                           .notifier,
                                                     )
                                                     .selectServer(s.id);
+                                                if (!context.mounted) return;
                                                 ref.invalidate(
                                                   composeListProvider,
+                                                );
+                                                showSwitchNotice(
+                                                  context,
+                                                  '已切换到 ${s.name}',
                                                 );
                                               } on DpanelApiException catch (e) {
                                                 if (!context.mounted) return;
@@ -781,13 +787,10 @@ class _ComposeListTabState extends ConsumerState<ComposeListTab> {
                                                     extra: s,
                                                   );
                                                 } else {
-                                                  ScaffoldMessenger.of(context)
-                                                      .showSnackBar(
-                                                    SnackBar(
-                                                      content: Text(
-                                                        '切换失败: ${e.message}',
-                                                      ),
-                                                    ),
+                                                  showSwitchNotice(
+                                                    context,
+                                                    '切换失败: ${e.message}',
+                                                    error: true,
                                                   );
                                                 }
                                               } catch (e) {
@@ -800,12 +803,10 @@ class _ComposeListTabState extends ConsumerState<ComposeListTab> {
                                                     extra: s,
                                                   );
                                                 } else {
-                                                  ScaffoldMessenger.of(context)
-                                                      .showSnackBar(
-                                                    SnackBar(
-                                                      content:
-                                                          Text('切换失败: $e'),
-                                                    ),
+                                                  showSwitchNotice(
+                                                    context,
+                                                    '切换失败: $e',
+                                                    error: true,
                                                   );
                                                 }
                                               }
@@ -1182,17 +1183,20 @@ class _ComposeListTabState extends ConsumerState<ComposeListTab> {
                                                           .notifier,
                                                     )
                                                     .switchEnv(env.name);
+                                                if (!context.mounted) return;
                                                 ref.invalidate(
                                                   composeListProvider,
                                                 );
+                                                showSwitchNotice(
+                                                  context,
+                                                  '已切换到 ${env.displayName}',
+                                                );
                                               } catch (e) {
                                                 if (context.mounted) {
-                                                  ScaffoldMessenger.of(context)
-                                                      .showSnackBar(
-                                                    SnackBar(
-                                                      content:
-                                                          Text('切换环境失败: $e'),
-                                                    ),
+                                                  showSwitchNotice(
+                                                    context,
+                                                    '切换环境失败: $e',
+                                                    error: true,
                                                   );
                                                 }
                                               }

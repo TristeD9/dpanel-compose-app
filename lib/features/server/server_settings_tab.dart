@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/models/server_profile.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers/app_providers.dart';
+import '../../core/widgets/switch_notice.dart';
 import '../../core/ws/dpanel_ws_service.dart';
 import '../compose/compose_providers.dart';
 
@@ -23,22 +24,16 @@ class _ServerSettingsTabState extends ConsumerState<ServerSettingsTab> {
     setState(() => _switchingServerId = server.id);
     try {
       await ref.read(serverSessionProvider.notifier).selectServer(server.id);
-      ref.invalidate(composeListProvider);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('已切换到 ${server.name}')),
-      );
+      ref.invalidate(composeListProvider);
+      showSwitchNotice(context, '已切换到 ${server.name}');
     } on DpanelApiException catch (e) {
       if (!mounted) return;
       if (e.requiresTwoFa) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message)),
-        );
+        showSwitchNotice(context, e.message, error: true);
         context.push('/server/connect', extra: server);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('切换失败: ${e.message}')),
-        );
+        showSwitchNotice(context, '切换失败: ${e.message}', error: true);
       }
     } catch (e) {
       if (!mounted) return;
@@ -46,9 +41,7 @@ class _ServerSettingsTabState extends ConsumerState<ServerSettingsTab> {
       if (msg.contains('未保存密码')) {
         context.push('/server/connect', extra: server);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('切换失败: $msg')),
-        );
+        showSwitchNotice(context, '切换失败: $msg', error: true);
       }
     } finally {
       if (mounted) setState(() => _switchingServerId = null);

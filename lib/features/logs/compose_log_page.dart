@@ -184,6 +184,13 @@ class _ComposeLogPageState extends ConsumerState<ComposeLogPage> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF141B26),
         foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        titleSpacing: 4,
+        titleTextStyle: const TextStyle(
+          color: Color(0xFFF1F5F9),
+          fontSize: 15.5,
+          fontWeight: FontWeight.w600,
+        ),
         title: _showSearch
             ? TextField(
                 controller: _filterCtrl,

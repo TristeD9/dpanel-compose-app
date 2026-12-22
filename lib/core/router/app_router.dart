@@ -11,6 +11,7 @@ import '../../features/compose/compose_list_tab.dart';
 import '../../features/container/container_detail_page.dart';
 import '../../features/container/container_list_tab.dart';
 import '../../features/container/container_log_page.dart';
+import '../../features/container/container_terminal_page.dart';
 import '../../features/editor/compose_editor_page.dart';
 import '../../features/image/image_detail_page.dart';
 import '../../features/image/image_list_tab.dart';
@@ -126,6 +127,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: '/container/:id/terminal',
+        builder: (context, state) => ContainerTerminalPage(
+          containerId: state.pathParameters['id']!,
+          containerName: state.extra is String ? state.extra as String : null,
+        ),
+      ),
+      GoRoute(
         path: '/container/:id/logs',
         builder: (context, state) {
           final id = Uri.decodeComponent(state.pathParameters['id'] ?? '');
@@ -196,7 +204,7 @@ class _HomeShell extends StatelessWidget {
             child: SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: HomeBarLayout.bottomGap),
                 child: Center(
                   child: LiquidGlassTabBar(
                     selectedIndex: navigationShell.currentIndex,
@@ -227,7 +235,7 @@ class LiquidGlassTabBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
-  static const double barHeight = 60;
+  static const double barHeight = HomeBarLayout.height;
 
   @override
   Widget build(BuildContext context) {

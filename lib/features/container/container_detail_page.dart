@@ -329,8 +329,18 @@ class _ContainerDetailPageState extends ConsumerState<ContainerDetailPage> {
         ),
         actions: [
           IconButton(
+            tooltip: '打开终端',
+            icon: const Icon(Icons.terminal_rounded, size: 21),
+            onPressed: !_busy && detailAsync.asData?.value.canOpenTerminal == true
+                ? () => context.push(
+                      '/container/${Uri.encodeComponent(widget.containerId)}/terminal',
+                      extra: titleName,
+                    )
+                : null,
+          ),
+          IconButton(
             tooltip: '查看日志',
-            icon: const Icon(Icons.terminal_rounded, size: 20),
+            icon: const Icon(Icons.article_outlined, size: 20),
             onPressed: () => context.push(
               '/container/${Uri.encodeComponent(widget.containerId)}/logs',
               extra: titleName,

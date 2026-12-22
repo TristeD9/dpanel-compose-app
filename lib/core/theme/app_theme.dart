@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+abstract final class HomeBarLayout {
+  static const double height = 60;
+  static const double bottomGap = 12;
+}
+
 /// Song Porcelain (宋瓷雅韵) differentiated color tokens per main tab.
 class TabPalette {
   const TabPalette({

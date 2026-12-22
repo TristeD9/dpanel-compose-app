@@ -242,6 +242,13 @@ class _ContainerLogPageState extends ConsumerState<ContainerLogPage> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF141D1B),
         foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        titleSpacing: 4,
+        titleTextStyle: const TextStyle(
+          color: Color(0xFFF1F8F6),
+          fontSize: 15.5,
+          fontWeight: FontWeight.w600,
+        ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -249,14 +256,15 @@ class _ContainerLogPageState extends ConsumerState<ContainerLogPage> {
               '容器日志 · $title',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
             ),
             Text(
               _statusHint ??
                   (_streaming
                       ? (_paused ? '已暂停追加' : '实时日志流中 · ${_lines.length} 行')
                       : '共 ${_lines.length} 行'),
-              style: const TextStyle(fontSize: 11, color: Color(0xFF8CA69F)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, color: Color(0xFFA4BEB7)),
             ),
           ],
         ),
@@ -317,6 +325,7 @@ class _ContainerLogPageState extends ConsumerState<ContainerLogPage> {
                 const Spacer(),
                 TextButton.icon(
                   onPressed: _startStream,
+                  style: TextButton.styleFrom(foregroundColor: const Color(0xFF95DCCA)),
                   icon: const Icon(Icons.refresh_rounded, size: 15),
                   label: const Text('重连', style: TextStyle(fontSize: 12)),
                 ),

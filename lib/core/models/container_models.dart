@@ -301,6 +301,9 @@ class DockerContainerDetail {
   final Map<String, String> labels;
 
   String get cleanName => name.startsWith('/') ? name.substring(1) : name;
+  bool get canOpenTerminal =>
+      running && !paused && !restarting &&
+      (state.isEmpty || state.toLowerCase() == 'running');
   String get shortId => id.length > 12 ? id.substring(0, 12) : id;
 
   bool get isDpanelSelf {

@@ -14,6 +14,7 @@ import 'package:dcompose/features/container/container_detail_page.dart';
 import 'package:dcompose/features/container/container_list_tab.dart';
 import 'package:dcompose/features/container/container_log_page.dart';
 import 'package:dcompose/features/container/container_providers.dart';
+import 'package:dcompose/features/container/container_terminal_page.dart';
 import 'package:dcompose/features/editor/compose_editor_page.dart';
 import 'package:dcompose/features/editor/yaml_code_editor.dart';
 import 'package:dcompose/features/editor/yaml_env_utils.dart';
@@ -140,6 +141,7 @@ void main() {
     WidgetTester tester,
     Widget child, {
     required List<dynamic> overrides,
+    bool dark = false,
   }) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1.0;
@@ -162,7 +164,7 @@ void main() {
         retry: (_, _) => null,
         overrides: overrides.cast(),
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: dark ? AppTheme.dark() : AppTheme.light(),
           builder: (context, widget) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
               textScaler: const TextScaler.linear(1.3),
@@ -704,6 +706,14 @@ void main() {
     final stoppedY = tester.getTopLeft(find.text('aaa-redis-stopped')).dy;
     expect(runningY, lessThan(stoppedY));
     expect(pausedY, lessThanOrEqualTo(stoppedY));
+    await tester.tap(find.byIcon(Icons.more_vert_rounded).first);
+    await tester.pumpAndSettle();
+    expect(find.text('打开终端'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert_rounded).last);
+    await tester.pumpAndSettle();
+    expect(find.text('打开终端'), findsNothing);
   });
 
   testWidgets(
@@ -754,6 +764,8 @@ void main() {
     );
 
     expect(find.text('实时资源监控'), findsOneWidget);
+    final terminalButton = find.widgetWithIcon(IconButton, Icons.terminal_rounded);
+    expect(tester.widget<IconButton>(terminalButton).onPressed, isNotNull);
     expect(find.text('Compose · web ▸'), findsNothing);
     final parsedStats = ContainerLiveStats.parseFromWsData({
       'cpu': 12.5,
@@ -774,6 +786,41 @@ void main() {
     );
     expect(find.text('••••••••'), findsOneWidget);
   });
+
+  testWidgets('Terminal stays readable when disconnected on a narrow screen', (tester) async {
+    await pumpNarrowPage(tester,
+      const ContainerTerminalPage(containerId: 'abc123', containerName: 'very-long-container-name'),
+      overrides: [
+        serverSessionProvider.overrideWith(() => _FakeSessionNotifier(baseSession)),
+        activeApiClientProvider.overrideWithValue(null),
+      ],
+    );
+    expect(find.text('重连'), findsOneWidget);
+    expect(find.text('粘贴'), findsNothing);
+    await tester.tap(find.byTooltip('终端选项'));
+    await tester.pumpAndSettle();
+    expect(find.text('新建会话 · /bin/bash'), findsOneWidget);
+  });
+
+  for (final dark in [false, true]) {
+    for (final (page, title) in const [
+      (ContainerLogPage(containerId: 'abc123', containerName: 'nginx'), '容器日志 · nginx'),
+      (ComposeLogPage(apiId: '1'), '实时容器日志'),
+    ]) {
+      testWidgets('$title contrast on dark header (dark mode: $dark)', (tester) async {
+        await pumpNarrowPage(tester, page, dark: dark, overrides: [
+          serverSessionProvider.overrideWith(() => _FakeSessionNotifier(baseSession)),
+          activeApiClientProvider.overrideWithValue(null),
+          wsServiceProvider.overrideWithValue(_FakeWsService()),
+        ]);
+        final header = tester.widget<AppBar>(find.byType(AppBar));
+        final text = tester.widget<RichText>(find.descendant(of: find.text(title), matching: find.byType(RichText)));
+        final fg = text.text.style!.color!.computeLuminance();
+        final bg = header.backgroundColor!.computeLuminance();
+        expect((fg + 0.05) / (bg + 0.05), greaterThan(7));
+      });
+    }
+  }
 
   testWidgets('ContainerLogPage has zero overflow at 320px + 1.3x scale',
       (tester) async {

@@ -498,6 +498,11 @@ class _ContainerListTabState extends ConsumerState<ContainerListTab> {
                             ),
                             onMenuAction: (action) {
                               switch (action) {
+                                case 'terminal':
+                                  context.push(
+                                    '/container/${Uri.encodeComponent(item.id)}/terminal',
+                                    extra: item.cleanName,
+                                  );
                                 case 'start':
                                   _runStatusOp(item, 'start', '启动');
                                 case 'stop':
@@ -887,7 +892,8 @@ class _ContainerGridTile extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(3),
                         child: Icon(
-                          Icons.terminal_rounded,
+                          Icons.article_outlined,
+                          semanticLabel: '查看日志',
                           size: 14,
                           color: mutedText,
                         ),
@@ -900,6 +906,11 @@ class _ContainerGridTile extends StatelessWidget {
                       onSelected: onMenuAction,
                       itemBuilder: (_) => [
                         if (item.isRunning) ...[
+                          PopupMenuItem(
+                            enabled: !busy,
+                            value: 'terminal',
+                            child: const Text('打开终端'),
+                          ),
                           const PopupMenuItem(value: 'stop', child: Text('停止')),
                           const PopupMenuItem(
                             value: 'restart',
